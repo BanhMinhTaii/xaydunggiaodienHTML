@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Quản lý Sách</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap');
+    :root {
+      --primary: #1a56db;
+      --success: #0e9f6e;
+      --danger: #f05252;
+      --bg: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+    }
+    body { font-family: 'Be Vietnam Pro', sans-serif; background: var(--bg); color: var(--text); margin: 0; }
+
+    .app-header {
+      background: linear-gradient(135deg, #1a56db, #0e34a0);
+      color: white; padding: 16px 28px;
+      display: flex; align-items: center; gap: 14px;
+      box-shadow: 0 4px 20px rgba(26,86,219,.3);
+    }
+    .app-header i { font-size: 1.7rem; }
+    .app-header h1 { font-size: 1.3rem; font-weight: 700; margin: 0; }
+    .app-header small { font-size: .8rem; opacity: .75; }
+
+    .main { max-width: 960px; margin: 28px auto; padding: 0 14px 60px; }
+
+    .card2 {
+      background: #fff; border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(0,0,0,.06);
+      overflow: hidden; margin-bottom: 24px;
+    }
+    .card-hd {
+      background: linear-gradient(90deg,#eff6ff,#dbeafe);
+      border-bottom: 1px solid #bfdbfe;
+      padding: 13px 20px; font-size: .85rem;
+      font-weight: 700; color: var(--primary);
+      text-transform: uppercase; letter-spacing: .5px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-body2 { padding: 20px; }
+
+    .form-label { font-size:.8rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.4px; margin-bottom:4px; }
+    .form-control { border-radius:8px; border:1.5px solid var(--border); font-size:.92rem; padding:8px 12px; }
+    .form-control:focus { border-color:var(--primary); box-shadow:0 0 0 3px rgba(26,86,219,.1); outline:none; }
+    .form-control[readonly] { background:#f8fafc; color:var(--muted); }
+
+    .btn { font-size:.875rem; font-weight:600; border-radius:8px; padding:8px 18px; border:none; cursor:pointer; }
+    .btn-primary { background:var(--primary); color:#fff; } .btn-primary:hover { background:#1341b0; }
+    .btn-success { background:var(--success); color:#fff; } .btn-success:hover { background:#087a56; }
+    .btn-secondary { background:#94a3b8; color:#fff; } .btn-secondary:hover { background:#64748b; }
+
+    table { width:100%; border-collapse:separate; border-spacing:0; font-size:.9rem; }
+    thead tr { background: linear-gradient(90deg,#1a56db,#1d4ed8); }
+    thead th { color:#fff; padding:11px 13px; font-size:.8rem; font-weight:600; text-transform:uppercase; letter-spacing:.4px; white-space:nowrap; border:none; }
+    tbody tr:nth-child(even) { background:#f8fafc; }
+    tbody tr:hover { background:#eff6ff; }
+    td { padding:10px 13px; border-bottom:1px solid var(--border); vertical-align:middle; }
+
+    .badge-id { background:#dbeafe; color:#1e40af; font-weight:700; font-size:.75rem; padding:2px 8px; border-radius:20px; }
+    .price { font-weight:700; color:var(--success); }
+    .btn-edit { background:#eff6ff; color:var(--primary); border:1.5px solid #bfdbfe; padding:4px 12px; font-size:.8rem; border-radius:6px; cursor:pointer; }
+    .btn-edit:hover { background:var(--primary); color:#fff; }
+    .btn-del { background:#fef2f2; color:var(--danger); border:1.5px solid #fecaca; padding:4px 12px; font-size:.8rem; border-radius:6px; cursor:pointer; }
+    .btn-del:hover { background:var(--danger); color:#fff; }
+
+    .tbl-footer { padding:11px 18px; background:#f8fafc; border-top:1px solid var(--border); font-size:.82rem; color:var(--muted); font-weight:500; }
+
+    .toast-wrap { position:fixed; top:18px; right:18px; z-index:9999; }
+    .toast-item {
+      padding:11px 18px; border-radius:10px; color:#fff; font-size:.87rem; font-weight:600;
+      margin-bottom:8px; display:flex; align-items:center; gap:9px;
+      box-shadow:0 4px 14px rgba(0,0,0,.15); animation:slideIn .3s ease; min-width:240px;
+    }
+    @keyframes slideIn { from{opacity:0;transform:translateX(40px)} to{opacity:1;transform:translateX(0)} }
+    .t-ok { background:var(--success); } .t-err { background:var(--danger); }
+
+    #overlay { display:none; position:fixed; inset:0; background:rgba(255,255,255,.65); z-index:8888; justify-content:center; align-items:center; }
+    #overlay.on { display:flex; }
+    .spin { width:38px; height:38px; border:4px solid #bfdbfe; border-top-color:var(--primary); border-radius:50%; animation:rot .7s linear infinite; }
+    @keyframes rot { to{transform:rotate(360deg)} }
+  </style>
+</head>
+<body>
+
+<div class="app-header">
+  <i class="fa-solid fa-book-open"></i>
+  <div>
+    <h1>Quản lý Sách</h1>
+    <small>ASP.NET Core Web API · Entity Framework Core · SQL Server</small>
+  </div>
+</div>
+
+<div id="overlay"><div class="spin"></div></div>
+<div class="toast-wrap" id="toasts"></div>
+
+<div class="main">
+
+  <!-- FORM -->
+  <div class="card2">
+    <div class="card-hd"><i class="fa-solid fa-pen-to-square"></i> Thông tin sách</div>
+    <div class="card-body2">
+      <div class="row g-3">
+        <div class="col-md-2 col-6">
+          <label class="form-label">ID</label>
+          <input id="fId" type="number" class="form-control" value="0" readonly/>
+        </div>
+        <div class="col-md-4 col-12">
+          <label class="form-label">Tên sách <span class="text-danger">*</span></label>
+          <input id="fTitle" type="text" class="form-control" placeholder="Nhập tên sách"/>
+        </div>
+        <div class="col-md-3 col-12">
+          <label class="form-label">Tác giả <span class="text-danger">*</span></label>
+          <input id="fAuthor" type="text" class="form-control" placeholder="Nhập tác giả"/>
+        </div>
+        <div class="col-md-3 col-6">
+          <label class="form-label">Thể loại <span class="text-danger">*</span></label>
+          <input id="fGenre" type="text" class="form-control" placeholder="Nhập thể loại"/>
+        </div>
+        <div class="col-md-3 col-6">
+          <label class="form-label">Giá (VNĐ) <span class="text-danger">*</span></label>
+          <input id="fPrice" type="number" class="form-control" placeholder="Nhập giá" min="1"/>
+        </div>
+      </div>
+      <div class="d-flex gap-2 mt-3 flex-wrap">
+        <button class="btn btn-primary" onclick="addBook()"><i class="fa fa-plus"></i> Thêm mới</button>
+        <button class="btn btn-success" onclick="updateBook()"><i class="fa fa-check"></i> Ghi lại</button>
+        <button class="btn btn-secondary" onclick="resetForm()"><i class="fa fa-rotate-left"></i> Làm mới</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="card2">
+    <div class="card-hd"><i class="fa-solid fa-list"></i> Danh sách sách</div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Id</th><th>Tên sách</th><th>Tác giả</th><th>Thể loại</th><th>Giá (VNĐ)</th><th style="text-align:center">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="tBody"></tbody>
+      </table>
+    </div>
+    <div class="tbl-footer" id="tFooter">Tổng số sách: 0</div>
+  </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script>
+  // API cùng origin — không cần nhập URL
+  const API = '/api/books';
+
+  function loading(v){ v ? $('#overlay').addClass('on') : $('#overlay').removeClass('on'); }
+
+  function toast(msg, ok=true){
+    const el=$(`<div class="toast-item ${ok?'t-ok':'t-err'}"><i class="fa-solid ${ok?'fa-circle-check':'fa-circle-xmark'}"></i>${msg}</div>`);
+    $('#toasts').append(el);
+    setTimeout(()=>el.fadeOut(300,()=>el.remove()),3000);
+  }
+
+  function resetForm(){
+    $('#fId').val(0); $('#fTitle').val(''); $('#fAuthor').val(''); $('#fGenre').val(''); $('#fPrice').val('');
+  }
+
+  function validate(){
+    if(!$('#fTitle').val().trim()){ toast('Tên sách không được để trống!',false); return false; }
+    if(!$('#fAuthor').val().trim()){ toast('Tác giả không được để trống!',false); return false; }
+    if(!$('#fGenre').val().trim()){ toast('Thể loại không được để trống!',false); return false; }
+    if(!$('#fPrice').val() || parseFloat($('#fPrice').val())<=0){ toast('Giá sách phải lớn hơn 0!',false); return false; }
+    return true;
+  }
+
+  function fmtPrice(n){ return Number(n).toLocaleString('vi-VN'); }
+
+  function renderTable(data){
+    if(!data||data.length===0){
+      $('#tBody').html('<tr><td colspan="6" style="text-align:center;padding:32px;color:#94a3b8"><i class="fa fa-book" style="font-size:2rem;display:block;margin-bottom:8px;opacity:.4"></i>Không có dữ liệu</td></tr>');
+      $('#tFooter').text('Tổng số sách: 0'); return;
+    }
+    let html='';
+    data.forEach(b=>{
+      html+=`<tr>
+        <td><span class="badge-id">${b.id}</span></td>
+        <td><strong>${$('<div>').text(b.title).html()}</strong></td>
+        <td>${$('<div>').text(b.author).html()}</td>
+        <td>${$('<div>').text(b.genre||'').html()}</td>
+        <td class="price">${fmtPrice(b.price)}</td>
+        <td style="text-align:center;white-space:nowrap">
+          <button class="btn-edit me-1" onclick="editBook(${b.id})"><i class="fa fa-pen"></i> Sửa</button>
+          <button class="btn-del" onclick="deleteBook(${b.id})"><i class="fa fa-trash"></i> Xóa</button>
+        </td></tr>`;
+    });
+    $('#tBody').html(html);
+    $('#tFooter').text(`Tổng số sách: ${data.length}`);
+  }
+
+  function loadBooks(){
+    loading(true);
+    $.ajax({ url:API, method:'GET',
+      success: renderTable,
+      error: ()=>{ renderTable([]); toast('Không kết nối được API!',false); },
+      complete: ()=>loading(false)
+    });
+  }
+
+  function addBook(){
+    if(!validate()) return;
+    const book={ title:$('#fTitle').val().trim(), author:$('#fAuthor').val().trim(), genre:$('#fGenre').val().trim(), price:parseFloat($('#fPrice').val()) };
+    loading(true);
+    $.ajax({ url:API, method:'POST', contentType:'application/json', data:JSON.stringify(book),
+      success:()=>{ toast('Thêm sách thành công!'); resetForm(); loadBooks(); },
+      error:(x)=>toast('Lỗi: '+(x.responseText||x.status),false),
+      complete:()=>loading(false)
+    });
+  }
+
+  function editBook(id){
+    loading(true);
+    $.ajax({ url:`${API}/${id}`, method:'GET',
+      success(b){ $('#fId').val(b.id); $('#fTitle').val(b.title); $('#fAuthor').val(b.author); $('#fGenre').val(b.genre||''); $('#fPrice').val(b.price); $('html,body').animate({scrollTop:0},400); toast('Đã tải thông tin sách vào form'); },
+      error:()=>toast('Lỗi lấy dữ liệu!',false),
+      complete:()=>loading(false)
+    });
+  }
+
+  function updateBook(){
+    const id=parseInt($('#fId').val());
+    if(!id||id===0){ toast('Vui lòng chọn sách cần cập nhật!',false); return; }
+    if(!validate()) return;
+    const book={ id, title:$('#fTitle').val().trim(), author:$('#fAuthor').val().trim(), genre:$('#fGenre').val().trim(), price:parseFloat($('#fPrice').val()) };
+    loading(true);
+    $.ajax({ url:`${API}/${id}`, method:'PUT', contentType:'application/json', data:JSON.stringify(book),
+      success:()=>{ toast('Cập nhật thành công!'); resetForm(); loadBooks(); },
+      error:(x)=>toast('Lỗi: '+(x.responseText||x.status),false),
+      complete:()=>loading(false)
+    });
+  }
+
+  function deleteBook(id){
+    if(!confirm(`Bạn có chắc muốn xóa sách ID ${id}?`)) return;
+    loading(true);
+    $.ajax({ url:`${API}/${id}`, method:'DELETE',
+      success:()=>{ toast('Xóa sách thành công!'); loadBooks(); },
+      error:()=>toast('Lỗi xóa sách!',false),
+      complete:()=>loading(false)
+    });
+  }
+
+  $(()=>loadBooks());
+</script>
+</body>
+</html>
